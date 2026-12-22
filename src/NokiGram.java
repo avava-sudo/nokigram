@@ -29,7 +29,6 @@ public class NokiGram extends MIDlet implements CommandListener {
     private int chatsRequest = 0;
     private int messagesRequest = 0;
 
-    // settings: server address + proxy key, saved in phone memory (RMS)
     private String server = "";
     private String key = "";
     private Form settingsForm;
@@ -102,7 +101,6 @@ public class NokiGram extends MIDlet implements CommandListener {
         final int myRequest = ++chatsRequest;
         chatList.deleteAll();
         chatList.append("Loading...", null);
-        // network only in a separate thread, otherwise the phone freezes
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -186,7 +184,6 @@ public class NokiGram extends MIDlet implements CommandListener {
         }).start();
     }
 
-    // download one photo and put it into the chat screen
     private void appendPhoto(String chatId, String photoId, int myRequest) {
         try {
             int width = chatForm.getWidth() - 10;
@@ -207,7 +204,6 @@ public class NokiGram extends MIDlet implements CommandListener {
     public void sendMessage(final String text) {
         final String chatId = currentChatId;
         chatForm.append("Sending...\n");
-        // network only in a separate thread, otherwise the phone freezes
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -323,7 +319,6 @@ public class NokiGram extends MIDlet implements CommandListener {
         return parts;
     }
 
-    // ---------- settings (RMS = small storage in phone memory, like localStorage) ----------
 
     private void loadSettings() {
         RecordStore rs = null;
@@ -423,7 +418,6 @@ public class NokiGram extends MIDlet implements CommandListener {
             int index = chatList.getSelectedIndex();
             if (index >= 0 && index < chatIds.size()) {
                 String chatId = (String) chatIds.elementAt(index);
-                // test: show selected chat id in the title
                 currentChatId = chatId;
                 chatForm.setTitle(chatList.getString(index));
                 display.setCurrent(chatForm);

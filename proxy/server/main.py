@@ -184,17 +184,15 @@ async def get_photo(key: str, chat_id: int, msg_id: int, w: int = 200):
     if not message or not message.photo:
         raise HTTPException(status_code=404, detail="No photo in this message")
 
-    # 1. download the photo from Telegram into memory
     data = await client.download_media(message, file=bytes)
 
-    # 2. shrink it to the phone screen width
     img = Image.open(io.BytesIO(data)).convert("RGB")
     w = max(16, min(w, 640))
     if img.width > w:
         h = img.height * w // img.width
         img = img.resize((w, h))
 
-    # 3. PNG with 256 colors: every J2ME phone can show PNG, and the file stays small
+    # 256 colors: every J2ME phone can show PNG, and the file stays small
     img = img.quantize(colors=256)
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
@@ -206,18 +204,15 @@ async def send_message(key: str, chat_id: int, request: Request, text: str = "")
     check_key(key)
     await check_login()
 
-    # 1. text from URL (/docs), otherwise from POST body (phone)
+    # text from URL (/docs), otherwise from POST body (phone)
     if not text:
         text = (await request.body()).decode("utf-8").strip()
 
-    # 2. nothing to send
     if not text:
         raise HTTPException(status_code=400, detail="Message text is empty")
 
-    # 3. send once
     m = await client.send_message(chat_id, text)
 
-    # 4. answer to the phone
     return {"id": m.id, "date": m.date.astimezone().strftime("%d.%m %H:%M")}
 
 
@@ -308,7 +303,6 @@ async def status(key: str):
     check_key(key)
     await check_login()
 
-    # 1. get the current status of the Telegram client
     is_connected = client.is_connected()
     is_authorized = await client.is_user_authorized()
 
@@ -321,7 +315,6 @@ async def start(key: str):
     check_key(key)
     await check_login()
 
-    # 1. start the Telegram client if not already started
     if not client.is_connected():
         await client.connect()
 
